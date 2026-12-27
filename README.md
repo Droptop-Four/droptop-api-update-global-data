@@ -84,8 +84,10 @@
 
 ### Use the worker
 
-1. `npm install` to install all dependencies
-2. Create `.dev.vars` for the secrets
-3. `npm run dev` to start the worker with secrets
-4. To test the scheduled event, you can use `curl "http://localhost:8787/__scheduled?cron=*+*+*+*+*"`
-5. Push to github to deploy
+0. Install [`fnm`](https://github.com/schniz/fnm) and [`pnpm`](https://github.com/pnpm/pnpm) if you don't have them already
+1. `fnm install` and `fnm use` to install and activate the Node.js version in `.node-version`
+2. `pnpm install` to install all dependencies
+3. Create `.dev.vars` for the secrets
+4. `pnpm dev` to start the worker with secrets
+5. To test the scheduled event, you can use `curl "http://localhost:8787/__scheduled?cron=*+*+*+*+*"`
+6. Push to github to deploy
