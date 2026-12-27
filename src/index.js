@@ -1,6 +1,5 @@
 import { Toucan } from 'toucan-js';
 
-const base64 = require('base-64');
 const JSONbig = require('json-bigint');
 import { Buffer } from 'node:buffer';
 import { authenticateGithubApp, createGithubHeaders } from './utils.js';
@@ -73,17 +72,22 @@ async function updateApps(token, url, communityApps) {
 	});
 
 	if (!response.ok) {
-		console.error('Failed to fetch community apps file');
-		return;
+		throw new Error(`Failed to fetch community apps file: ${response.status}`);
 	}
 
 	const fileData = await response.json();
-	const contentDecoded = base64.decode(fileData.content);
+	const contentDecoded = Buffer.from(fileData.content, 'base64').toString('utf-8');
 	let jsonData = JSONbig.parse(contentDecoded);
 
 	jsonData.apps = communityApps;
 	jsonData.apps.sort((a, b) => a.id - b.id).reverse();
 	const updatedContent = JSONbig.stringify(jsonData, null, 4);
+
+	if (updatedContent === contentDecoded) {
+		console.log('Community apps already up to date');
+		return;
+	}
+
 	const updatedContentEncoded = Buffer.from(updatedContent, 'utf-8').toString('base64');
 
 	response = await fetch(completeUrl, {
@@ -97,7 +101,7 @@ async function updateApps(token, url, communityApps) {
 	});
 
 	if (!response.ok) {
-		console.error('Failed to commit updated Community Apps');
+		throw new Error(`Failed to commit updated Community Apps: ${response.status}`);
 	}
 
 	console.log('Community apps updated successfully');
@@ -115,17 +119,22 @@ async function updateThemes(token, url, communityThemes) {
 	});
 
 	if (!response.ok) {
-		console.error('Failed to fetch community themes file');
-		return;
+		throw new Error(`Failed to fetch community themes file: ${response.status}`);
 	}
 
 	const fileData = await response.json();
-	const contentDecoded = base64.decode(fileData.content);
+	const contentDecoded = Buffer.from(fileData.content, 'base64').toString('utf-8');
 	let jsonData = JSONbig.parse(contentDecoded);
 
 	jsonData.themes = communityThemes;
 	jsonData.themes.sort((a, b) => a.id - b.id).reverse();
 	const updatedContent = JSONbig.stringify(jsonData, null, 4);
+
+	if (updatedContent === contentDecoded) {
+		console.log('Community themes already up to date');
+		return;
+	}
+
 	const updatedContentEncoded = Buffer.from(updatedContent, 'utf-8').toString('base64');
 
 	response = await fetch(completeUrl, {
@@ -139,7 +148,7 @@ async function updateThemes(token, url, communityThemes) {
 	});
 
 	if (!response.ok) {
-		console.error('Failed to commit updated Community Themes');
+		throw new Error(`Failed to commit updated Community Themes: ${response.status}`);
 	}
 
 	console.log('Community themes updated successfully');
@@ -157,18 +166,23 @@ async function updateDroptopVersion(token, url, droptopVersion) {
 	});
 
 	if (!response.ok) {
-		console.error('Failed to fetch Droptop version file');
-		return;
+		throw new Error(`Failed to fetch Droptop version file: ${response.status}`);
 	}
 
 	const fileData = await response.json();
-	const contentDecoded = base64.decode(fileData.content);
+	const contentDecoded = Buffer.from(fileData.content, 'base64').toString('utf-8');
 	let jsonData = JSONbig.parse(contentDecoded);
 
 	jsonData.version = droptopVersion.version;
 	jsonData.miniversion = droptopVersion.miniversion;
 
 	const updatedContent = JSONbig.stringify(jsonData, null, 4);
+
+	if (updatedContent === contentDecoded) {
+		console.log('Droptop version already up to date');
+		return;
+	}
+
 	const updatedContentEncoded = Buffer.from(updatedContent, 'utf-8').toString('base64');
 
 	response = await fetch(completeUrl, {
@@ -182,7 +196,7 @@ async function updateDroptopVersion(token, url, droptopVersion) {
 	});
 
 	if (!response.ok) {
-		console.error('Failed to commit updated Droptop version');
+		throw new Error(`Failed to commit updated Droptop version: ${response.status}`);
 	}
 
 	console.log('Latest Droptop version updated successfully');
@@ -218,13 +232,28 @@ export default {
 				throw new Error('No GitHub authentication credentials found');
 			}
 
-			await updateApps(token, url, communityApps);
-			await updateThemes(token, url, communityThemes);
-			await updateDroptopVersion(token, url, droptopVersion);
-			// await updateAnnouncements(token, url, announcements);
-			// await updateChangelog(token, url, changelog);
+			const updates = [
+				() => updateApps(token, url, communityApps),
+				() => updateThemes(token, url, communityThemes),
+				() => updateDroptopVersion(token, url, droptopVersion),
+				// () => updateAnnouncements(token, url, announcements),
+				// () => updateChangelog(token, url, changelog),
+			];
 
-			console.log('Global data updated successfully');
+			let failed = 0;
+			for (const update of updates) {
+				try {
+					await update();
+				} catch (error) {
+					failed++;
+					sentry.captureException(error);
+					console.error('Error updating Global data:', error.message);
+				}
+			}
+
+			if (failed === 0) {
+				console.log('Global data updated successfully');
+			}
 		} catch (error) {
 			sentry.captureException(error);
 			console.error('Error updating Global data:', error.message);

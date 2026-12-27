@@ -188,9 +188,6 @@ importers:
       '@tsndr/cloudflare-worker-jwt':
         specifier: ^3.1.4
         version: 3.2.1
-      base-64:
-        specifier: ^1.0.0
-        version: 1.0.0
       json-bigint:
         specifier: ^1.0.0
         version: 1.0.0
@@ -640,9 +637,6 @@ packages:
   '@types/yargs@17.0.24':
     resolution: {integrity: sha512-6i0aC7jV6QzQB8ne1joVZ0eSFIstHsCrobmOtghM11yGlH0j43FKL2UhWdELkyps0zuf7qVTUVCCR+tgSlyLLw==}
 
-  base-64@1.0.0:
-    resolution: {integrity: sha512-kwDPIFCGx0NZHog36dj+tHiwP4QMzsZ3AgMViUBKI0+V5n4U0ufTCUMhnQ04diaRI8EX/QcPfql7zlhZ7j4zgg==}
-
   bignumber.js@9.1.2:
     resolution: {integrity: sha512-2/mKyZH9K85bzOEfhXDBFZTGd1CTs+5IHpeFQo9luiBG7hghdC851Pj2WAhb6E3R6b9tZj/XKhbg4fum+Kepug==}
 
@@ -1048,8 +1042,6 @@ snapshots:
   '@types/yargs@17.0.24':
     dependencies:
       '@types/yargs-parser': 21.0.3
-
-  base-64@1.0.0: {}
 
   bignumber.js@9.1.2: {}
 
