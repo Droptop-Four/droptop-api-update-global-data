@@ -1,6 +1,6 @@
 {
 	"name": "droptop-api-update-global-data",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"engines": {
 		"node": "26.15.1"
 	},
@@ -31,7 +31,6 @@
 	},
 	"dependencies": {
 		"@tsndr/cloudflare-worker-jwt": "^3.1.4",
-		"base-64": "^1.0.0",
 		"json-bigint": "^1.0.0",
 		"toucan-js": "^4.1.1"
 	}
